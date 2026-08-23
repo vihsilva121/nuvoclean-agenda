@@ -6,31 +6,95 @@
 <title>Nuvo Clean - Agenda</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f5f7f8;--card:#fff;--text:#172024;--muted:#6c7773;--border:#dfe6e3;--accent:#236b5e;--accent2:#e9f2ef}
+:root{
+  --bg:#f5f7f8;--card:#fff;--text:#172024;--muted:#6c7773;
+  --border:#dfe6e3;--accent:#236b5e;--accent2:#e9f2ef
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
 .wrap{max-width:760px;margin:0 auto;padding:14px}
-.hero{background:linear-gradient(135deg,#173f39,#2d786d);color:#fff;border-radius:20px;padding:22px;margin-bottom:14px}
-.hero h1{margin:0;font-size:27px}.hero p{margin:6px 0 0;opacity:.9}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px}
+.hero{
+  background:linear-gradient(135deg,#173f39,#2d786d);
+  color:#fff;border-radius:20px;padding:22px;margin-bottom:14px
+}
+.hero h1{margin:0;font-size:27px}
+.hero p{margin:6px 0 0;opacity:.9}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:16px;margin-bottom:14px
+}
 label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}
-input,select,button{font:inherit}
-.field{width:100%;height:48px;border:1px solid #ccd7d2;border-radius:12px;padding:0 12px;background:#fff;color:var(--text);font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
-button{min-height:48px;border:0;border-radius:12px;padding:11px 15px;font-weight:800;cursor:pointer}
-.primary{background:var(--accent);color:#fff;width:100%}.secondary{background:#fff;border:1px solid var(--border);color:var(--text)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.head h2{margin:0;font-size:20px}
-.item{display:grid;grid-template-columns:72px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid #e6ece9;align-items:start}
-.item:last-child{border-bottom:0}.time{font-weight:800;font-size:17px}
-.person{display:inline-block;background:var(--accent2);color:#245b51;border-radius:999px;padding:5px 9px;font-size:13px;font-weight:800;margin-bottom:6px}
-.remove{background:none;border:0;min-height:auto;padding:3px;color:#8a5555;font-size:13px;text-decoration:underline}
-.empty{text-align:center;padding:26px 10px;color:var(--muted)}.msg{font-size:13px;margin-top:8px;min-height:18px;color:#35675e}
+input,button{font:inherit}
+.field{
+  width:100%;height:48px;border:1px solid #ccd7d2;border-radius:12px;
+  padding:0 12px;background:#fff;color:var(--text);font-size:16px
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+button{
+  min-height:48px;border:0;border-radius:12px;padding:11px 15px;
+  font-weight:800;cursor:pointer
+}
+.primary{background:var(--accent);color:#fff;width:100%}
+.head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-bottom:8px
+}
+.head h2{margin:0;font-size:20px}
+.people-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:9px
+}
+.person-choice{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:48px;border:1.5px solid #ccd7d2;border-radius:12px;
+  background:#fff;font-weight:700;font-size:15px;cursor:pointer;
+  user-select:none
+}
+.person-choice input{
+  position:absolute;opacity:0;pointer-events:none
+}
+.person-choice.selected{
+  border-color:var(--accent);background:var(--accent2);
+  color:#245b51;box-shadow:0 0 0 2px rgba(35,107,94,.08)
+}
+.person-choice.selected::before{
+  content:'✓';margin-right:6px;font-weight:900
+}
+.hint{font-size:12px;color:var(--muted);margin-top:7px}
+.item{
+  display:grid;grid-template-columns:72px 1fr auto;gap:12px;
+  padding:14px 0;border-bottom:1px solid #e6ece9;align-items:start
+}
+.item:last-child{border-bottom:0}
+.time{font-weight:800;font-size:17px}
+.person-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+.person{
+  display:inline-block;background:var(--accent2);color:#245b51;
+  border-radius:999px;padding:5px 9px;font-size:13px;font-weight:800
+}
+.remove{
+  background:none;border:0;min-height:auto;padding:3px;
+  color:#8a5555;font-size:13px;text-decoration:underline
+}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.msg{font-size:13px;margin-top:8px;min-height:18px;color:#35675e}
 .status{font-size:13px;color:var(--muted);margin-bottom:10px}
-@media(max-width:540px){.wrap{padding:10px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item{grid-template-columns:64px 1fr}.remove{grid-column:2;justify-self:start}}
+@media(max-width:540px){
+  .wrap{padding:10px}
+  .grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .people-grid{grid-template-columns:1fr 1fr}
+  .item{grid-template-columns:64px 1fr}
+  .remove{grid-column:2;justify-self:start}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+
   <div class="hero">
     <h1>NUVO CLEAN</h1>
     <p>Agenda de compromissos da equipa</p>
@@ -38,32 +102,58 @@ button{min-height:48px;border:0;border-radius:12px;padding:11px 15px;font-weight
 
   <div class="card">
     <div id="connectionStatus" class="status">A ligar à agenda...</div>
+
     <form id="form">
       <div class="grid">
+
         <div>
           <label for="date">Dia</label>
           <input class="field" id="date" type="date" required>
         </div>
+
         <div>
           <label for="time">Hora</label>
           <input class="field" id="time" type="time" value="09:00" required>
         </div>
+
         <div class="full">
-          <label for="person">Quem vai fazer?</label>
-          <select class="field" id="person" required>
-            <option value="">Selecionar pessoa</option>
-            <option>Vitória</option><option>Rafael</option><option>Ramona</option>
-            <option>Nathalia</option><option>Cássio</option><option>July</option>
-          </select>
+          <label>Quem vai fazer?</label>
+
+          <div id="peopleGrid" class="people-grid">
+            <label class="person-choice">
+              <input type="checkbox" value="Vitória">Vitória
+            </label>
+            <label class="person-choice">
+              <input type="checkbox" value="Rafael">Rafael
+            </label>
+            <label class="person-choice">
+              <input type="checkbox" value="Ramona">Ramona
+            </label>
+            <label class="person-choice">
+              <input type="checkbox" value="Nathalia">Nathalia
+            </label>
+            <label class="person-choice">
+              <input type="checkbox" value="Cássio">Cássio
+            </label>
+            <label class="person-choice">
+              <input type="checkbox" value="July">July
+            </label>
+          </div>
+
+          <div class="hint">Pode selecionar uma ou várias pessoas.</div>
         </div>
+
         <div class="full">
           <label for="commitment">Compromisso</label>
-          <input class="field" id="commitment" type="text" placeholder="Ex.: Limpeza de sofá - Cliente Ana" required>
+          <input class="field" id="commitment" type="text"
+                 placeholder="Ex.: Limpeza de sofá - Cliente Ana" required>
         </div>
+
         <div class="full">
           <button class="primary" type="submit">Adicionar compromisso</button>
           <div id="message" class="msg"></div>
         </div>
+
       </div>
     </form>
   </div>
@@ -78,9 +168,11 @@ button{min-height:48px;border:0;border-radius:12px;padding:11px 15px;font-weight
 
     <label for="viewDate">Ver outro dia</label>
     <input class="field" id="viewDate" type="date">
+
     <div style="height:12px"></div>
     <div id="agenda"></div>
   </div>
+
 </div>
 
 <script>
@@ -92,34 +184,62 @@ const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const form = document.getElementById('form');
 const dateInput = document.getElementById('date');
 const timeInput = document.getElementById('time');
-const personInput = document.getElementById('person');
 const commitmentInput = document.getElementById('commitment');
 const viewDate = document.getElementById('viewDate');
 const agenda = document.getElementById('agenda');
 const dayTitle = document.getElementById('dayTitle');
 const message = document.getElementById('message');
 const connectionStatus = document.getElementById('connectionStatus');
+const peopleGrid = document.getElementById('peopleGrid');
 
-const today = new Date();
-const yyyy = today.getFullYear();
-const mm = String(today.getMonth()+1).padStart(2,'0');
-const dd = String(today.getDate()).padStart(2,'0');
-const todayString = `${yyyy}-${mm}-${dd}`;
+const now = new Date();
+const todayString =
+  `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
 dateInput.value = todayString;
 viewDate.value = todayString;
 
+peopleGrid.querySelectorAll('.person-choice').forEach(label => {
+  const box = label.querySelector('input');
+
+  label.addEventListener('click', () => {
+    setTimeout(() => {
+      label.classList.toggle('selected', box.checked);
+    }, 0);
+  });
+
+  box.addEventListener('change', () => {
+    label.classList.toggle('selected', box.checked);
+  });
+});
+
+function selectedPeople(){
+  return [...peopleGrid.querySelectorAll('input:checked')].map(x => x.value);
+}
+
+function clearPeople(){
+  peopleGrid.querySelectorAll('input').forEach(x => {
+    x.checked = false;
+    x.closest('.person-choice').classList.remove('selected');
+  });
+}
+
 function esc(s){
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
 }
 
 function formatDate(v){
-  const [y,m,d]=v.split('-').map(Number);
-  return new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})
-    .format(new Date(y,m-1,d));
+  const [y,m,d] = v.split('-').map(Number);
+  return new Intl.DateTimeFormat('pt-PT',{
+    weekday:'long',day:'2-digit',month:'long',year:'numeric'
+  }).format(new Date(y,m-1,d));
 }
 
 async function loadAgenda(){
   const d = viewDate.value;
+
   dayTitle.textContent = formatDate(d);
   agenda.innerHTML = '<div class="empty">A carregar...</div>';
 
@@ -127,7 +247,7 @@ async function loadAgenda(){
     .from('compromissos')
     .select('*')
     .eq('dia', d)
-    .order('hora', { ascending: true });
+    .order('hora', { ascending:true });
 
   if(error){
     agenda.innerHTML = '<div class="empty">Erro ao carregar a agenda.</div>';
@@ -136,65 +256,103 @@ async function loadAgenda(){
   }
 
   connectionStatus.textContent = 'Agenda online e sincronizada.';
+
   if(!data.length){
-    agenda.innerHTML = '<div class="empty">Nenhum compromisso marcado neste dia.</div>';
+    agenda.innerHTML =
+      '<div class="empty">Nenhum compromisso marcado neste dia.</div>';
     return;
   }
 
-  agenda.innerHTML = data.map(item => `
-    <div class="item">
-      <div class="time">${esc(item.hora.slice(0,5))}</div>
-      <div>
-        <div class="person">${esc(item.pessoa)}</div>
-        <div>${esc(item.compromisso)}</div>
-      </div>
-      <button type="button" class="remove" data-id="${item.id}">Remover</button>
-    </div>
-  `).join('');
+  agenda.innerHTML = data.map(item => {
+    const nomes = Array.isArray(item.pessoa) ? item.pessoa : [item.pessoa];
 
-  agenda.querySelectorAll('.remove').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      const { error } = await client.from('compromissos').delete().eq('id', btn.dataset.id);
-      if(!error) loadAgenda();
+    return `
+      <div class="item">
+        <div class="time">${esc(item.hora.slice(0,5))}</div>
+
+        <div>
+          <div class="person-tags">
+            ${nomes.map(n => `<span class="person">${esc(n)}</span>`).join('')}
+          </div>
+
+          <div>${esc(item.compromisso)}</div>
+        </div>
+
+        <button type="button" class="remove" data-id="${item.id}">
+          Remover
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  agenda.querySelectorAll('.remove').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const confirmar = confirm('Tem certeza que deseja remover este compromisso?');
+
+      if(!confirmar) return;
+
+      const { error } = await client
+        .from('compromissos')
+        .delete()
+        .eq('id', btn.dataset.id);
+
+      if(!error){
+        loadAgenda();
+      } else {
+        alert('Não foi possível remover o compromisso.');
+      }
     });
   });
 }
 
-form.addEventListener('submit', async e=>{
+form.addEventListener('submit', async e => {
   e.preventDefault();
+
+  const pessoas = selectedPeople();
+
+  if(!pessoas.length){
+    message.textContent = 'Selecione pelo menos uma pessoa.';
+    return;
+  }
+
   message.textContent = 'A guardar...';
 
   const payload = {
     dia: dateInput.value,
     hora: timeInput.value,
-    pessoa: personInput.value,
+    pessoa: pessoas,
     compromisso: commitmentInput.value.trim()
   };
 
-  const { error } = await client.from('compromissos').insert(payload);
+  const { error } = await client
+    .from('compromissos')
+    .insert(payload);
 
   if(error){
-    message.textContent = 'Não foi possível guardar. Verifique a configuração.';
+    message.textContent = 'Não foi possível guardar.';
     return;
   }
 
   viewDate.value = dateInput.value;
-  personInput.value = '';
   commitmentInput.value = '';
+  clearPeople();
+
   message.textContent = 'Compromisso adicionado.';
   await loadAgenda();
 });
 
-viewDate.addEventListener('change', ()=>{
+viewDate.addEventListener('change', () => {
   dateInput.value = viewDate.value;
   loadAgenda();
 });
 
 client
   .channel('agenda-nuvoclean')
-  .on('postgres_changes', {event:'*', schema:'public', table:'compromissos'}, ()=>{
-    loadAgenda();
-  })
+  .on(
+    'postgres_changes',
+    { event:'*', schema:'public', table:'compromissos' },
+    () => loadAgenda()
+  )
   .subscribe();
 
 loadAgenda();
